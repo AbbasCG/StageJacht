@@ -16,7 +16,7 @@ function toegestaneHosts(request) {
   return hosts;
 }
 
-export function middleware(request) {
+export function proxy(request) {
   const path = request.nextUrl.pathname;
   const methode = request.method;
 

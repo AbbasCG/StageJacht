@@ -21,10 +21,8 @@ const csp = [
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
-  experimental: {
-    // Deze pakketten draaien alleen op de server en worden niet gebundeld.
-    serverComponentsExternalPackages: ["pdf-parse", "mammoth", "cheerio"],
-  },
+  // Deze pakketten draaien alleen op de server en worden niet gebundeld.
+  serverExternalPackages: ["pdf-parse", "mammoth", "cheerio"],
   async headers() {
     return [
       {

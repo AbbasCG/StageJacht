@@ -9,7 +9,7 @@ export const POST = metGebruiker(async (req, { user }) => {
   const verbruik = await verbruikAi(user.id);
   if (!verbruik.ok) return fout(verbruik.fout, 402, { code: "limiet" });
   const profiel = metGegevens(await profielVan(user.id), gegevens);
-  const out = await aiJson(promptNakijken({ profiel, naar, onderwerp, tekst: String(tekst).slice(0, 6000), bedrijfNaam, contact }));
+  const out = await aiJson(promptNakijken({ profiel, naar, onderwerp, tekst: String(tekst).slice(0, 6000), bedrijfNaam, contact })).catch(async (e) => { await verbruik.terug(); throw e; });
   const fixes = (Array.isArray(out.verbeteringen) ? out.verbeteringen : [])
     .filter((f) => f && f.van && f.naar && f.van !== f.naar && String(tekst).includes(f.van))
     .slice(0, 15).map((f) => ({ van: String(f.van), naar: String(f.naar), waarom: String(f.waarom || "") }));

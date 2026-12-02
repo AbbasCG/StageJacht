@@ -123,9 +123,13 @@ export default function Profiel({ dbc, user, profile, plan, usage, toast, loadPr
         )}
         {isBetaald && p.plan_tot && (
           <p className="note">
-            {p.mollie_subscription_id
-              ? `Wordt automatisch verlengd. Volgende afschrijving rond ${new Date(p.plan_tot).toLocaleDateString("nl-NL")}.`
-              : `Opgezegd. ${plan.naam} blijft actief tot ${new Date(p.plan_tot).toLocaleDateString("nl-NL")}.`}
+            {p.mollie_abonnement_fout
+              ? (p.mollie_subscription_id
+                ? "Overstappen is maar half gelukt: je vorige abonnement loopt nog door. Neem contact met ons op, dan zetten we het recht. Je betaalt nooit twee keer per maand."
+                : `De automatische verlenging kon niet worden ingesteld. ${plan.naam} blijft actief tot ${new Date(p.plan_tot).toLocaleDateString("nl-NL")} en stopt daarna vanzelf. Je kunt het daarna opnieuw afsluiten.`)
+              : p.mollie_subscription_id
+                ? `Wordt automatisch verlengd. Volgende afschrijving rond ${new Date(p.plan_tot).toLocaleDateString("nl-NL")}.`
+                : `Opgezegd. ${plan.naam} blijft actief tot ${new Date(p.plan_tot).toLocaleDateString("nl-NL")}.`}
           </p>
         )}
         {!isAdmin && <div className="plan-row">

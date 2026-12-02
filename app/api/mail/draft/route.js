@@ -23,7 +23,7 @@ export const POST = metGebruiker(async (req, { user }) => {
 
   const opgeslagen = await profielVan(user.id);
   const profiel = metGegevens(opgeslagen, gegevens);
-  const out = await aiJson(promptMail({ profiel, soort, bedrijf, vacature, cvMee: !!cvMee && !!opgeslagen.cv_bestand, toevoegingen: Array.isArray(toevoegingen) ? toevoegingen.map(String).slice(0, 10) : [] }));
+  const out = await aiJson(promptMail({ profiel, soort, bedrijf, vacature, cvMee: !!cvMee && !!opgeslagen.cv_bestand, toevoegingen: Array.isArray(toevoegingen) ? toevoegingen.map(String).slice(0, 10) : [] })).catch(async (e) => { await verbruik.terug(); throw e; });
   let tekst = String(out.tekst || "").trim();
   try {
     const doel = vacature || bedrijf || {};

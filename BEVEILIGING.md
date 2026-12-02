@@ -10,7 +10,7 @@ Dit is wat er beschermd is en wat jij zelf moet doen als je het online zet.
 | Abonnement, Gmail-status of Mollie-gegevens aanpassen | Die velden kunnen alleen door de server gewijzigd worden, nooit vanuit de browser. |
 | SQL-injectie | Alleen parameters (`$1, $2…`). Tabel- en kolomnamen worden gecontroleerd tegen een vaste lijst. |
 | Sessie stelen uit een gelekte database | Het cookie is een willekeurig token; in de database staat alleen de sha256. Cookie is `HttpOnly`, `SameSite=Lax` en `Secure` op https. Maximaal 10 sessies per gebruiker, 30 dagen geldig. |
-| Andere website laat jouw browser iets doen (CSRF) | Elk verzoek dat iets wijzigt moet een `Origin` van de eigen site hebben. Dat wordt twee keer gecontroleerd (middleware en in de route zelf). |
+| Andere website laat jouw browser iets doen (CSRF) | Elk verzoek dat iets wijzigt moet een `Origin` van de eigen site hebben. Dat wordt twee keer gecontroleerd (`proxy.js` en in de route zelf). |
 | Inloggen met iemand anders zijn account | Google moet het e-mailadres bevestigd hebben, de OAuth-`state` wordt tijdveilig vergeleken, een account hoort bij één Google-identiteit. |
 | Gmail als spamkanon gebruiken | Maximaal 15 mails per uur en 40 per dag per gebruiker. Alleen één geldig adres per mail (geen komma's of extra regels). |
 | Kwaadaardige mailkoppen (header-injectie) | Regeleinden worden uit onderwerp, adres en bestandsnamen gehaald; bijlagetypes zijn beperkt tot pdf, Word, png en jpg en worden aan de eerste bytes gecontroleerd. |

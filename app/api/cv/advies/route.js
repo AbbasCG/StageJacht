@@ -15,11 +15,11 @@ export const POST = metGebruiker(async (req, { user }) => {
   if (!verbruik.ok) return fout(verbruik.fout, 402, { code: "limiet" });
 
   if (soort === "profieltekst") {
-    const tekst = await aiText(promptProfieltekst(profiel, cv), { maxTokens: 500 });
+    const tekst = await aiText(promptProfieltekst(profiel, cv), { maxTokens: 500 }).catch(async (e) => { await verbruik.terug(); throw e; });
     return ok({ tekst });
   }
 
-  const out = await aiJson(promptCvAdvies(profiel, cv), { maxTokens: 1800 });
+  const out = await aiJson(promptCvAdvies(profiel, cv), { maxTokens: 1800 }).catch(async (e) => { await verbruik.terug(); throw e; });
   const advies = {
     cijfer: Math.max(1, Math.min(10, Math.round(Number(out.cijfer) || 0))) || null,
     oordeel: String(out.oordeel || ""),

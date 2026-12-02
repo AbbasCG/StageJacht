@@ -12,6 +12,6 @@ export const POST = metGebruiker(async (_req, { user }) => {
   } catch (e) {
     return fout(e.gebruiker ? e.message : "Opzeggen is niet gelukt. Probeer het opnieuw.", 502);
   }
-  await db().from("profiles").update({ mollie_subscription_id: null }).eq("id", user.id);
+  await db().from("profiles").update({ mollie_subscription_id: null, mollie_abonnement_fout: null }).eq("id", user.id);
   return ok({ tot: profiel.plan_tot });
-});
+}, { zonderToestemming: true });

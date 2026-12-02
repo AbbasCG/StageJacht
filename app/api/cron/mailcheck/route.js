@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { cronToegestaan } from "@/lib/api";
 import { db } from "@/lib/db";
+import { JURIDISCHE_VERSIE } from "@/lib/juridisch";
 import { effectivePlan } from "@/lib/plans";
 import { checkMailVoor, meldReacties } from "@/lib/mailcheck";
 
@@ -18,6 +19,7 @@ export async function GET(request) {
     .select("id, plan, plan_tot, gmail_verbonden, gmail_adres, laatste_mailcheck")
     .eq("gmail_verbonden", true)
     .neq("plan", "free")
+    .eq("akkoord_versie", JURIDISCHE_VERSIE) // alleen wie akkoord heeft gegeven op de huidige voorwaarden
     .order("laatste_mailcheck", { ascending: true, nullsFirst: true })
     .limit(200);
 
