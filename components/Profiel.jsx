@@ -1,7 +1,8 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { PLANS } from "@/lib/plans";
 import { api } from "@/lib/ui";
+import { ontbrekendeVelden, veldenTekst } from "@/lib/profielcheck";
 
 // Knop om Gmail te koppelen (ook gebruikt in de welkomststappen)
 export function GmailKnop({ label = "Gmail koppelen" }) {
@@ -13,13 +14,14 @@ export function GmailKnop({ label = "Gmail koppelen" }) {
   return <button className="btn wide" type="button" onClick={koppel} disabled={bezig}>{bezig ? "Bezig…" : label}</button>;
 }
 
-export default function Profiel({ dbc, user, profile, plan, usage, toast, loadProfile }) {
+export default function Profiel({ dbc, user, profile, plan, usage, toast, loadProfile, markeer = [], setMarkeer = () => {} }) {
   const p = profile || {};
   const [f, setF] = useState({});
   const [bezig, setBezig] = useState("");
   const [verwijderTekst, setVerwijderTekst] = useState("");
   const [installPrompt, setInstallPrompt] = useState(null);
   const [opzeggen, setOpzeggen] = useState(false);
+  const formRef = useRef(null);
 
   useEffect(() => {
     setF({
@@ -37,10 +39,32 @@ export default function Profiel({ dbc, user, profile, plan, usage, toast, loadPr
 
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
 
+  // Velden die de gebruiker nog moet invullen (doorgestuurd vanaf bijv. Vacatures) worden rood
+  const nogLeeg = ontbrekendeVelden(f, markeer);
+  const rood = (k) => nogLeeg.includes(k);
+  const veld = (k) => ({ className: "q" + (rood(k) ? " fout" : "") });
+  const invoer = (k) => (rood(k) ? { "aria-invalid": true, required: true } : {});
+
+  // Bij doorsturen: naar het formulier scrollen en het eerste lege veld selecteren
+  useEffect(() => {
+    if (!markeer.length) return;
+    const t = setTimeout(() => {
+      const el = formRef.current?.querySelector('[aria-invalid="true"]');
+      if (el) { el.scrollIntoView({ behavior: "smooth", block: "center" }); el.focus({ preventScroll: true }); }
+    }, 50);
+    return () => clearTimeout(t);
+  }, [markeer]);
+
   async function opslaan(e) {
     e.preventDefault();
+    if (nogLeeg.length) {
+      toast(`Vul nog je ${veldenTekst(nogLeeg)} in.`);
+      formRef.current?.querySelector('[aria-invalid="true"]')?.focus();
+      return;
+    }
     const { error } = await dbc.from("profiles").update({ ...f, maxafstand: Number(f.maxafstand || 15) }).eq("id", user.id);
-    if (error) toast("Het opslaan is niet gelukt. Probeer het opnieuw."); else { toast("Je profiel is opgeslagen"); loadProfile(); }
+    if (error) toast("Het opslaan is niet gelukt. Probeer het opnieuw.");
+    else { toast("Je profiel is opgeslagen"); if (markeer.length) setMarkeer([]); loadProfile(); }
   }
   async function kies(planId) {
     setBezig(planId);
@@ -136,20 +160,21 @@ export default function Profiel({ dbc, user, profile, plan, usage, toast, loadPr
         <p className="note">Stagejacht leest uitsluitend mails van bedrijven uit je overzicht en verstuurt alleen mails die jij zelf bevestigt. Bij ontkoppelen wordt de toegang direct bij Google ingetrokken.</p>
       </div>
 
-      <form className="box" onSubmit={opslaan}>
+      <form className="box" onSubmit={opslaan} ref={formRef}>
         <h2>Persoonlijke gegevens</h2>
+        {nogLeeg.length > 0 && <p className="profiel-melding" role="alert">Vul de rood gemarkeerde velden in: {veldenTekst(nogLeeg)}. Klik daarna op Profiel opslaan.</p>}
         <div className="grid2">
-          <label className="q"><span>Naam</span><input value={f.naam || ""} onChange={set("naam")} required /></label>
-          <label className="q"><span>Opleiding</span><input value={f.opleiding || ""} onChange={set("opleiding")} /></label>
+          <label {...veld("naam")}><span>Naam</span><input value={f.naam || ""} onChange={set("naam")} required {...invoer("naam")} /></label>
+          <label {...veld("opleiding")}><span>Opleiding</span><input value={f.opleiding || ""} onChange={set("opleiding")} {...invoer("opleiding")} /></label>
           <label className="q"><span>School</span><input value={f.school || ""} onChange={set("school")} /></label>
-          <label className="q"><span>Woonplaats</span><input value={f.woonplaats || ""} onChange={set("woonplaats")} /></label>
-          <label className="q"><span>Niveau</span><select value={f.niveau || "4"} onChange={set("niveau")}>{["4", "3", "2", "1"].map((n) => <option key={n} value={n}>Niveau {n}</option>)}</select></label>
-          <label className="q"><span>Leerweg</span><select value={f.leerweg || "BOL"} onChange={set("leerweg")}><option value="BOL">BOL</option><option value="BBL">BBL</option></select></label>
+          <label {...veld("woonplaats")}><span>Woonplaats</span><input value={f.woonplaats || ""} onChange={set("woonplaats")} {...invoer("woonplaats")} /></label>
+          <label {...veld("niveau")}><span>Niveau</span><select value={f.niveau || "4"} onChange={set("niveau")} {...invoer("niveau")}>{["4", "3", "2", "1"].map((n) => <option key={n} value={n}>Niveau {n}</option>)}</select></label>
+          <label {...veld("leerweg")}><span>Leerweg</span><select value={f.leerweg || "BOL"} onChange={set("leerweg")} {...invoer("leerweg")}><option value="BOL">BOL</option><option value="BBL">BBL</option></select></label>
           <label className="q"><span>Crebocode <em>(optioneel)</em></span><input value={f.crebocode || ""} onChange={set("crebocode")} inputMode="numeric" placeholder="5 cijfers" /></label>
           <label className="q"><span>Telefoonnummer</span><input value={f.telefoon || ""} onChange={set("telefoon")} type="tel" autoComplete="tel" placeholder="06 …" /></label>
           <label className="q"><span>E-mailadres <em>(wordt onder je mails vermeld)</em></span><input value={f.email || ""} onChange={set("email")} type="email" /></label>
           <label className="q"><span>Beschikbaar vanaf</span><input value={f.beschikbaar || ""} onChange={set("beschikbaar")} placeholder="Bijv. per direct" /></label>
-          <label className="q"><span>Maximale reisafstand</span><select value={f.maxafstand || "15"} onChange={set("maxafstand")}>{["5", "10", "15", "25", "40"].map((k) => <option key={k} value={k}>Max {k} km</option>)}</select></label>
+          <label className="q"><span>Maximale reisafstand</span><select value={f.maxafstand || "15"} onChange={set("maxafstand")}>{["5", "10", "15", "25", "40", "60", "80", "100", "125"].map((k) => <option key={k} value={k}>Max {k} km</option>)}</select></label>
           <label className="q span2"><span>Sterke punten <em>(kwaliteiten en vaardigheden)</em></span><textarea value={f.sterk || ""} onChange={set("sterk")} /></label>
           <label className="q span2"><span>Werkervaring, projecten en bijbanen</span><textarea value={f.ervaring || ""} onChange={set("ervaring")} /></label>
           <label className="q span2"><span>Over mij <em>(wie je bent en wat je wilt leren)</em></span><textarea value={f.overmij || ""} onChange={set("overmij")} /></label>
