@@ -1,0 +1,36 @@
+name: CI
+
+# Controleert bij elke push en pull request of de app bouwt. Een geslaagde CI op main start de uitrol (deploy.yml).
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+    branches: [main, dev]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20   # zelfde versie als op de server
+          cache: npm
+      - name: Pakketten installeren
+        run: npm ci --no-audit --no-fund
+      - name: Bouwen
+        env:
+          NEXT_TELEMETRY_DISABLED: 1
+        run: npm run build
+      - name: Deploy-script controleren
+        run: bash -n deploy/stagejacht-deploy.sh

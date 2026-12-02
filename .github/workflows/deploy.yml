@@ -1,0 +1,66 @@
+name: Deploy
+
+# Rolt main automatisch uit op de server NADAT de CI-workflow op main is geslaagd (dus na het mergen van een PR naar main).
+# Handmatig opnieuw uitrollen: Actions -> Deploy -> Run workflow (op main).
+# De SSH-sleutel zit op de server vast aan /usr/local/sbin/stagejacht-deploy: hij kan alleen een commit-sha doorgeven, verder niets.
+# Het bouwen, de back-up en het terugdraaien gebeuren op de server (zie deploy/stagejacht-deploy.sh).
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'main' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: production
+      url: https://stagejacht.nl
+    env:
+      SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+    steps:
+      - name: Uitrollen op de server
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          [ -n "$DEPLOY_SSH_KEY" ] && [ -n "$DEPLOY_HOST" ] && [ -n "$DEPLOY_KNOWN_HOSTS" ] \
+            || { echo "::error::DEPLOY_SSH_KEY, DEPLOY_HOST of DEPLOY_KNOWN_HOSTS ontbreekt in de omgeving 'production'"; exit 1; }
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/deploy_key ~/.ssh/known_hosts
+          ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes \
+            -o ConnectTimeout=20 -o ServerAliveInterval=30 -o ServerAliveCountMax=20 \
+            "root@${DEPLOY_HOST}" "${SHA}"
+          echo "### \`${SHA}\` staat live op https://stagejacht.nl" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Controle van buitenaf
+        run: |
+          for i in 1 2 3 4 5; do
+            code=$(curl -s -o /dev/null -m 20 -w '%{http_code}' https://stagejacht.nl/ || echo 000)
+            [ "$code" = 200 ] && break
+            sleep 5
+          done
+          echo "https://stagejacht.nl/ -> $code"
+          [ "$code" = 200 ]
+
+      - name: Sleutel opruimen
+        if: always()
+        run: rm -f ~/.ssh/deploy_key ~/.ssh/known_hosts
