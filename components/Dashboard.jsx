@@ -4,6 +4,8 @@ import { dbBrowser } from "@/lib/client-db";
 import { effectivePlan, huidigeMaand } from "@/lib/plans";
 import Nav from "@/components/Nav";
 import Onboarding from "@/components/Onboarding";
+import Toestemming from "@/components/Toestemming";
+import { JURIDISCHE_VERSIE } from "@/lib/juridisch";
 import Overzicht from "@/components/Overzicht";
 import Bedrijven from "@/components/Bedrijven";
 import BedrijfForm from "@/components/BedrijfForm";
@@ -100,6 +102,11 @@ export default function Dashboard() {
 
   if (!loaded) {
     return <div className="app"><main className="wrap"><div className="loading" style={{ justifyContent: "center", paddingTop: 80 }}><span className="spin" /><span>Stagejacht wordt geladen…</span></div></main></div>;
+  }
+
+  // Eerst toestemming en leeftijd vastleggen (ook opnieuw als de voorwaarden een nieuwe versie hebben).
+  if (profile && profile.akkoord_versie !== JURIDISCHE_VERSIE) {
+    return <div className="app"><Toestemming {...ctx} isNieuweVersie={!!profile.akkoord_op} onKlaar={loadProfile} /></div>;
   }
 
   if (profile && !profile.onboarding_klaar) {

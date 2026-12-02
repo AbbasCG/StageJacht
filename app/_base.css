@@ -15,8 +15,8 @@
   --s-todo: #8a95a1; --s-mail: #1f7fbf; --s-wait: #0f8a8a; --s-bellen: #c2410c;
   --s-call: #6a4fc4; --s-talk: #c98a10; --s-yes: #1f9a5a; --s-no: #c2412f;
   --due: #b45309;
-  --f-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
-  --f-body: "Figtree", "Segoe UI", system-ui, sans-serif;
+  --f-display: var(--font-display), "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body: var(--font-body), "Figtree", "Segoe UI", system-ui, sans-serif;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
   --bg: #0f151b; --surface: #18212a; --ink: #e6edf3; --muted: #93a1ae; --line: #2a3541;

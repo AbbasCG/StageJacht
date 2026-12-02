@@ -1,5 +1,12 @@
 import "./globals.css";
+import { Bricolage_Grotesque, Figtree, Source_Serif_4 } from "next/font/google";
 import PwaRegister from "@/components/PwaRegister";
+
+// Lettertypes worden tijdens het bouwen gedownload en vanaf onze eigen server geleverd:
+// bezoekers maken dus geen verbinding met Google. Alle drie vallen onder de SIL Open Font License.
+const display = Bricolage_Grotesque({ subsets: ["latin"], axes: ["opsz"], variable: "--font-display", display: "swap" });
+const body = Figtree({ subsets: ["latin"], variable: "--font-body", display: "swap" });
+const serif = Source_Serif_4({ subsets: ["latin"], axes: ["opsz"], variable: "--font-serif", display: "swap" });
 
 export const metadata = {
   title: { default: "Stagejacht", template: "%s · Stagejacht" },
@@ -25,15 +32,7 @@ export const viewport = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="nl">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        <link
-          rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&display=swap"
-        />
-      </head>
+    <html lang="nl" className={`${display.variable} ${body.variable} ${serif.variable}`}>
       <body>
         {children}
         <PwaRegister />

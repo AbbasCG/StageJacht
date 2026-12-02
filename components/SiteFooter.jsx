@@ -1,7 +1,9 @@
 import Link from "next/link";
 
+import { BEDRIJF } from "@/lib/juridisch";
+
 // Zet NEXT_PUBLIC_CONTACT_EMAIL in .env.local om een contactadres te tonen
-const CONTACT = process.env.NEXT_PUBLIC_CONTACT_EMAIL;
+const CONTACT = BEDRIJF.email;
 
 export default function SiteFooter() {
   return (
@@ -21,6 +23,8 @@ export default function SiteFooter() {
           <h2>Juridisch</h2>
           <Link href="/privacy">Privacyverklaring</Link>
           <Link href="/voorwaarden">Algemene voorwaarden</Link>
+          <Link href="/voorwaarden#terugbetalen">Opzeggen en terugbetalen</Link>
+          <Link href="/cookies">Cookieverklaring</Link>
           {CONTACT && <a href={`mailto:${CONTACT}`}>Contact</a>}
         </div>
       </div>

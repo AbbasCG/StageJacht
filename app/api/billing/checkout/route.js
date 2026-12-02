@@ -10,6 +10,8 @@ export const POST = metGebruiker(async (req, { user }) => {
   const planId = typeof body.plan === "string" ? body.plan : "";
   const plan = Object.prototype.hasOwnProperty.call(PLANS, planId) ? PLANS[planId] : null;
   if (!plan || plan.id === "free") return fout("Onbekend abonnement.");
+  // Herroepingsrecht (art. 6:230p BW): het abonnement gaat pas direct in na uitdrukkelijk verzoek van de klant.
+  if (body.directBegin !== true) return fout("Bevestig eerst dat je abonnement direct mag ingaan.");
 
   const profiel = await profielVan(user.id);
   if (profiel.is_admin) return fout("Een beheerdersaccount heeft al alle functies. Een abonnement is niet nodig.");
@@ -35,7 +37,7 @@ export const POST = metGebruiker(async (req, { user }) => {
     sequenceType: "first",
     redirectUrl: `${siteUrl()}/app?betaling=terug#profiel`,
     webhookUrl: `${siteUrl()}/api/billing/webhook`,
-    metadata: { userId: user.id, plan: plan.id, soort: "eerste" },
+    metadata: { userId: user.id, plan: plan.id, soort: "eerste", directBeginAkkoord: new Date().toISOString() },
     locale: "nl_NL",
   });
   return ok({ url: checkoutUrl(payment) });
