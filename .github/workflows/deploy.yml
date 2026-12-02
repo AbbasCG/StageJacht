@@ -1,13 +1,14 @@
 name: Deploy
 
-# Rolt main automatisch uit op de server NADAT de CI-workflow op main is geslaagd (dus na het mergen van een PR naar main).
-# Handmatig opnieuw uitrollen: Actions -> Deploy -> Run workflow (op main).
+# Rolt main automatisch uit op de server bij elke push naar main (dus direct na het mergen van een PR), zonder goedkeuring.
+# Eerst wordt gebouwd; alleen als dat lukt, wordt uitgerold. Handmatig opnieuw uitrollen: Actions -> Deploy -> Run workflow (op main).
 # De SSH-sleutel zit op de server vast aan /usr/local/sbin/stagejacht-deploy: hij kan alleen een commit-sha doorgeven, verder niets.
-# Het bouwen, de back-up en het terugdraaien gebeuren op de server (zie deploy/stagejacht-deploy.sh).
+# Het bouwen op de server, de back-up en het terugdraaien gebeuren daar (zie deploy/stagejacht-deploy.sh).
+#
+# Bewust geen workflow_run meer (eerder: "na CI"): die werd op 2 december 2026 na een merge niet gestart.
+# Een push-trigger met een eigen bouwstap is eenvoudiger en betrouwbaarder.
 on:
-  workflow_run:
-    workflows: [CI]
-    types: [completed]
+  push:
     branches: [main]
   workflow_dispatch:
 
@@ -19,19 +20,36 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20   # zelfde versie als op de server
+          cache: npm
+      - name: Pakketten installeren
+        run: npm ci --no-audit --no-fund
+      - name: Bouwen
+        env:
+          NEXT_TELEMETRY_DISABLED: 1
+        run: npm run build
+      - name: Deploy-script controleren
+        run: bash -n deploy/stagejacht-deploy.sh
+
   deploy:
-    if: >-
-      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
-      (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' &&
-       github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'main' &&
-       github.event.workflow_run.head_repository.full_name == github.repository)
+    needs: build
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment:
       name: production
       url: https://stagejacht.nl
     env:
-      SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+      SHA: ${{ github.sha }}
     steps:
       - name: Uitrollen op de server
         env:

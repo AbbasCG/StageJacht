@@ -1,13 +1,13 @@
 # Automatisch uitrollen
 
-Werkwijze: werk op `dev`, open een pull request `dev` → `main`. Na het mergen draait CI op `main`; slaagt die, dan wacht
-de uitrol (`.github/workflows/deploy.yml`) op goedkeuring. Pas na **Review deployments → Approve** in Actions gaat hij live.
-Handmatig: Actions → Deploy → Run workflow (op `main`); ook dan is goedkeuring nodig.
+Werkwijze: werk op `dev`, open een pull request `dev` → `main`. Zodra die gemerged is, start `.github/workflows/deploy.yml`
+vanzelf: eerst bouwen, en als dat lukt direct uitrollen op de server. Er is geen goedkeuring nodig.
+Handmatig opnieuw uitrollen: Actions → Deploy → Run workflow (op `main`).
 
 Beveiliging op GitHub:
 - `main` is beschermd: alleen via een pull request, CI (`build`) moet geslaagd zijn en up-to-date zijn met `main`,
   geen force-push en niet verwijderen. Geldt ook voor beheerders.
-- De omgeving `production` vraagt goedkeuring van AbbasCG vóór elke uitrol en staat alleen uitrol vanaf `main` toe.
+- De omgeving `production` staat alleen uitrol vanaf `main` toe; daar staan ook de deploy-secrets.
 
 ## Wat er op de server gebeurt
 `/usr/local/sbin/stagejacht-deploy` (kopie van `deploy/stagejacht-deploy.sh`):
