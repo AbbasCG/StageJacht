@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { cronToegestaan } from "@/lib/api";
 import { db } from "@/lib/db";
+import { JURIDISCHE_VERSIE } from "@/lib/juridisch";
 import { effectivePlan } from "@/lib/plans";
 import { zoekVacaturesVoor } from "@/lib/vacatures";
 
@@ -17,6 +18,7 @@ export async function GET(request) {
     .from("profiles")
     .select("*")
     .neq("plan", "free")
+    .eq("akkoord_versie", JURIDISCHE_VERSIE) // alleen wie akkoord heeft gegeven op de huidige voorwaarden
     .order("laatste_vacaturecheck", { ascending: true, nullsFirst: true })
     .limit(200);
 

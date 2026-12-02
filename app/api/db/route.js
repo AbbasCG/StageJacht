@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { currentUser } from "@/lib/session";
 import { db } from "@/lib/db";
 import { teVaak, herkomstOk } from "@/lib/beveilig";
+import { heeftToestemming } from "@/lib/api";
 
 /* De enige weg waarlangs de browser bij de database komt. De server bepaalt wie je bent (uit je sessie-cookie)
    en dwingt zelf af dat je alleen je eigen rijen ziet en wijzigt. Wat de browser aan filters meestuurt,
@@ -40,6 +41,8 @@ export async function POST(request) {
   if (!regel) return nee("Onbekende tabel", 400);
   const op = b.op;
   if (!["select", "insert", "update", "delete"].includes(op) || !regel[op]) return nee("Niet toegestaan");
+  // Lezen mag altijd (het toestemmingsscherm heeft het profiel nodig); wijzigen pas na akkoord op de voorwaarden
+  if (op !== "select" && !(await heeftToestemming(user.id))) return nee("Geef eerst akkoord op de voorwaarden en de privacyverklaring.");
 
   const schoon = (waarden, toegestaan) => {
     if (!waarden || typeof waarden !== "object" || Array.isArray(waarden)) throw new Error("Ongeldige gegevens");

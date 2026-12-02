@@ -31,4 +31,4 @@ export const POST = metGebruiker(async (req, { user }) => {
   const { error } = await db().from("profiles").update(wijziging).eq("id", user.id);
   if (error) throw error;
   return ok();
-});
+}, { zonderToestemming: true });

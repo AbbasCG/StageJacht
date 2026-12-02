@@ -97,7 +97,7 @@ Zolang je app in **Testing** staat, kunnen alleen je testgebruikers (max 100) in
 
 Stagejacht zoekt standaard op Stagemarkt. Wil je dat hij **het hele internet** doorzoekt (vacaturesites, stagebanken, bedrijfswebsites), maak dan een sleutel aan bij de **Brave Search API** (brave.com/search/api). Er is een gratis variant met een beperkt aantal zoekopdrachten per maand. Zet de sleutel in `BRAVE_SEARCH_API_KEY`.
 - Afstanden worden berekend met de gratis **PDOK Locatieserver** van de overheid. Daarvoor heb je geen sleutel nodig.
-- Iedere gebruiker stelt bij Profiel zijn maximale reisafstand in (5 tot 40 km). Plekken die verder weg liggen worden niet getoond.
+- Iedere gebruiker stelt bij Profiel zijn maximale reisafstand in (5 tot 125 km). Plekken die verder weg liggen worden niet getoond.
 - Bij plekken van buiten Stagemarkt controleert Stagejacht of het bedrijf als **erkend leerbedrijf** op Stagemarkt staat. Een mbo-stage mag alleen bij een erkend leerbedrijf.
 - Lees de voorwaarden van websites die je doorzoekt. Sommige sites verbieden automatisch uitlezen. Sla die dan over.
 

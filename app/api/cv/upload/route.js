@@ -62,7 +62,7 @@ export const POST = metGebruiker(async (req, { user }) => {
   const verbruik = await verbruikAi(user.id);
   if (!verbruik.ok) return ok({ naam: file.name, gelezen: false, melding: "Je cv is opgeslagen. " + verbruik.fout });
 
-  const out = await aiJson(promptCvStructuur(tekst));
+  const out = await aiJson(promptCvStructuur(tekst)).catch(async (e) => { await verbruik.terug(); throw e; });
   const cv = {
     profiel: String(out.profiel || ""),
     opleidingen: Array.isArray(out.opleidingen) ? out.opleidingen.slice(0, 10) : [],

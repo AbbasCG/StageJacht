@@ -37,4 +37,4 @@ export const GET = metGebruiker(async (_req, { user }) => {
       "cache-control": "no-store",
     },
   });
-});
+}, { zonderToestemming: true });

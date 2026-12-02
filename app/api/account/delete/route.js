@@ -24,4 +24,4 @@ export const POST = metGebruiker(async (_req, { user }) => {
   // Verwijdert ook profiel, bedrijven, vacatures, gebruik en sessies (on delete cascade)
   await sql("delete from users where id = $1", [user.id]);
   return ok();
-});
+}, { zonderToestemming: true });

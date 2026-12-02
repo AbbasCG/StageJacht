@@ -1,16 +1,17 @@
 "use client";
 import { useState } from "react";
 import { api, safeUrl, today } from "@/lib/ui";
+import { VEREIST_VACATURES, ontbrekendeVelden, veldenTekst } from "@/lib/profielcheck";
 
 function stagemarktUrl(p = {}) {
   const u = new URL("https://stagemarkt.nl/stages/");
   if (p.crebocode) u.searchParams.set("crebocode", p.crebocode);
-  if (p.woonplaats) { u.searchParams.set("plaatsPostcode", p.woonplaats); u.searchParams.set("straal", "15"); u.searchParams.set("locatieType", "Postcode"); }
+  if (p.woonplaats) { u.searchParams.set("plaatsPostcode", p.woonplaats); u.searchParams.set("straal", String(p.maxafstand || 15)); u.searchParams.set("locatieType", "Postcode"); }
   if (p.niveau) u.searchParams.set("opleidingsniveau", p.niveau);
   return u.toString();
 }
 
-export default function Vacatures({ dbc, user, profile, plan, vacatures, toast, go, openComposer, loadVacatures, loadBedrijven }) {
+export default function Vacatures({ dbc, user, profile, plan, vacatures, toast, go, vraagProfiel, openComposer, loadVacatures, loadBedrijven }) {
   const [bezig, setBezig] = useState(false);
   const [sort, setSort] = useState("afstand");
   const [alleenErkend, setAlleenErkend] = useState(false);
@@ -20,13 +21,20 @@ export default function Vacatures({ dbc, user, profile, plan, vacatures, toast, 
     .slice()
     .sort(sort === "afstand" ? (a, b) => (a.afstand_km ?? 999) - (b.afstand_km ?? 999) : (a, b) => String(b.gevonden_at).localeCompare(String(a.gevonden_at)));
 
+  const ontbreekt = ontbrekendeVelden(p, VEREIST_VACATURES);
+  const naarProfiel = (velden) => vraagProfiel(velden, `Vul eerst je ${veldenTekst(velden)} in. De velden zijn rood gemarkeerd.`);
+
   async function zoekNu() {
+    if (ontbreekt.length) { naarProfiel(ontbreekt); return; }
     setBezig(true);
     try {
       const { aantal } = await api("/api/vacatures/zoek");
       toast(aantal ? `${aantal} nieuwe stageplek${aantal > 1 ? "ken" : ""} gevonden` : "Er zijn geen nieuwe stageplekken gevonden");
       loadVacatures();
-    } catch (e) { toast(e.message); } finally { setBezig(false); }
+    } catch (e) {
+      if (e.code === "profiel" && e.velden?.length) naarProfiel(e.velden);
+      else toast(e.message);
+    } finally { setBezig(false); }
   }
   async function verberg(v) {
     await dbc.from("vacatures").update({ verborgen: true }).eq("id", v.id).eq("user_id", user.id);
@@ -52,10 +60,11 @@ export default function Vacatures({ dbc, user, profile, plan, vacatures, toast, 
       <div className="box">
         <div className="checkbar">
           <p className="note">
-            {p.woonplaats
+            {!ontbreekt.length
               ? `Zelf zoeken op Stagemarkt: niveau ${p.niveau || "?"}, ${p.leerweg || "BOL"}, in de omgeving van ${p.woonplaats}.` + (p.crebocode ? "" : " Vul je crebocode in bij Profiel voor nauwkeurigere resultaten.")
-              : "Vul je woonplaats in bij Profiel om stageplekken in je omgeving te vinden."}
+              : `Om stageplekken te zoeken heb je nog je ${veldenTekst(ontbreekt)} nodig.`}
           </p>
+          {ontbreekt.length > 0 && <button className="btn small ghost" type="button" onClick={() => naarProfiel(ontbreekt)}>Profiel aanvullen</button>}
           <a className="btn small ghost" href={stagemarktUrl(p)} target="_blank" rel="noopener noreferrer" style={{ textDecoration: "none" }}>Open Stagemarkt</a>
           {plan.vacatures
             ? <button className="btn small" type="button" onClick={zoekNu} disabled={bezig}>{bezig ? "Bezig met zoeken…" : "Nu zoeken"}</button>
