@@ -25,6 +25,7 @@ export default function Dashboard() {
   const [usage, setUsage] = useState(0);
   const [loaded, setLoaded] = useState(false);
   const [view, setView] = useState("overzicht");
+  const [markeer, setMarkeer] = useState([]); // profielvelden die de gebruiker nog moet invullen
   const [editing, setEditing] = useState(null);
   const [groep, setGroep] = useState(null);
   const [focusId, setFocusId] = useState(null);
@@ -98,6 +99,9 @@ export default function Dashboard() {
       setComposer(c);
     },
     edit: (b) => { setEditing(b); go("toevoegen"); },
+    // Stuurt door naar Profiel en markeert de velden die nog ingevuld moeten worden
+    vraagProfiel: (velden, bericht) => { setMarkeer(velden); if (bericht) toast(bericht); go("profiel"); },
+    markeer, setMarkeer,
   };
 
   if (!loaded) {

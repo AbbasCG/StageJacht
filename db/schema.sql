@@ -42,7 +42,7 @@ create table if not exists profiles (
   sterk text,
   ervaring text,
   stijl text,                                 -- eigen schrijfstijl
-  maxafstand int not null default 15 check (maxafstand between 1 and 100),
+  maxafstand int not null default 15 check (maxafstand between 1 and 125),
   cvinfo text,
   cv jsonb default '{"profiel":"","opleidingen":[],"werk":[],"vaardigheden":"","talen":"","hobbys":""}'::jsonb,
   cv_advies jsonb,
@@ -70,6 +70,9 @@ alter table profiles add column if not exists leeftijd_verklaring text
   check (leeftijd_verklaring in ('16plus', 'onder16_ouder'));
 alter table profiles add column if not exists ouder_naam text;                     -- alleen bij jonger dan 16
 alter table profiles add column if not exists ouder_email text;
+-- Maximale reisafstand tot 125 km (bestaande databases hadden nog een grens van 100 km)
+alter table profiles drop constraint if exists profiles_maxafstand_check;
+alter table profiles add constraint profiles_maxafstand_check check (maxafstand between 1 and 125);
 
 -- Profiel automatisch aanmaken bij een nieuwe gebruiker
 create or replace function handle_new_user()
