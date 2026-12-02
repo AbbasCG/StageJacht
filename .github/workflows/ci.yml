@@ -1,9 +1,10 @@
 name: CI
 
-# Controleert bij elke push en pull request of de app bouwt. Een geslaagde CI op main start de uitrol (deploy.yml).
+# Controleert bij elke push naar dev en elke pull request of de app bouwt. De check "build" is verplicht om naar main
+# te mergen. Een push naar main bouwt opnieuw en rolt uit in deploy.yml.
 on:
   push:
-    branches: [main, dev]
+    branches: [dev]
   pull_request:
     branches: [main, dev]
 
