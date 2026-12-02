@@ -42,7 +42,7 @@ create table if not exists profiles (
   sterk text,
   ervaring text,
   stijl text,                                 -- eigen schrijfstijl
-  maxafstand int not null default 15 check (maxafstand between 1 and 100),
+  maxafstand int not null default 15 check (maxafstand between 1 and 125),
   cvinfo text,
   cv jsonb default '{"profiel":"","opleidingen":[],"werk":[],"vaardigheden":"","talen":"","hobbys":""}'::jsonb,
   cv_advies jsonb,
@@ -63,6 +63,9 @@ create table if not exists profiles (
 );
 -- Beheerders: alle functies zonder limieten. Wordt bij elke login door de server gezet op basis van ADMIN_EMAILS.
 alter table profiles add column if not exists is_admin boolean not null default false;
+-- Maximale reisafstand tot 125 km (bestaande databases hadden nog een grens van 100 km)
+alter table profiles drop constraint if exists profiles_maxafstand_check;
+alter table profiles add constraint profiles_maxafstand_check check (maxafstand between 1 and 125);
 
 -- Profiel automatisch aanmaken bij een nieuwe gebruiker
 create or replace function handle_new_user()
