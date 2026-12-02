@@ -20,6 +20,7 @@ export default function Profiel({ dbc, user, profile, plan, usage, toast, loadPr
   const [verwijderTekst, setVerwijderTekst] = useState("");
   const [installPrompt, setInstallPrompt] = useState(null);
   const [opzeggen, setOpzeggen] = useState(false);
+  const [directBegin, setDirectBegin] = useState(false);
 
   useEffect(() => {
     setF({
@@ -43,8 +44,9 @@ export default function Profiel({ dbc, user, profile, plan, usage, toast, loadPr
     if (error) toast("Het opslaan is niet gelukt. Probeer het opnieuw."); else { toast("Je profiel is opgeslagen"); loadProfile(); }
   }
   async function kies(planId) {
+    if (!directBegin) { toast("Vink eerst aan dat je abonnement direct mag ingaan."); return; }
     setBezig(planId);
-    try { const { url } = await api("/api/billing/checkout", { plan: planId }); window.location.href = url; }
+    try { const { url } = await api("/api/billing/checkout", { plan: planId, directBegin: true }); window.location.href = url; }
     catch (e) { toast(e.message); setBezig(""); }
   }
   async function zegOp() {
@@ -114,7 +116,13 @@ export default function Profiel({ dbc, user, profile, plan, usage, toast, loadPr
             </div>
           ))}
         </div>}
-        {!isAdmin && <p className="note">De eerste betaling verloopt via iDEAL; daarna wordt het bedrag maandelijks automatisch afgeschreven via Mollie. Bij overstappen start een nieuwe periode. Maandelijks opzegbaar.</p>}
+        {!isAdmin && (
+          <label className="check">
+            <input type="checkbox" checked={directBegin} onChange={(e) => setDirectBegin(e.target.checked)} />
+            <span>Ik wil dat mijn abonnement direct ingaat. Ik weet dat ik 14 dagen bedenktijd heb en bij opzeggen binnen die 14 dagen alleen betaal voor de dagen die ik heb gebruikt (zie <a href="/voorwaarden#terugbetalen" target="_blank" rel="noopener">opzeggen en terugbetalen</a>).</span>
+          </label>
+        )}
+        {!isAdmin && <p className="note">De eerste betaling verloopt via iDEAL; daarna wordt het bedrag maandelijks automatisch afgeschreven via Mollie. Bij overstappen start een nieuwe periode. Maandelijks opzegbaar, zonder opzegtermijn.</p>}
         {isBetaald && p.mollie_subscription_id && (
           opzeggen ? (
             <div className="actions">Weet je het zeker? Je houdt {plan.naam} tot het einde van de betaalde maand.
@@ -168,9 +176,15 @@ export default function Profiel({ dbc, user, profile, plan, usage, toast, loadPr
         </div>
       </div>
 
+      <div className="box">
+        <h2>Je gegevens</h2>
+        <p className="note">Download alles wat Stagejacht over je bewaart (profiel, cv-gegevens, bedrijven, vacatures, gebruik en toestemmingen) als één JSON-bestand. Dit is je recht op inzage en overdraagbaarheid volgens de AVG.</p>
+        <div className="actions"><a className="btn ghost small" href="/api/account/export" download>Mijn gegevens downloaden</a></div>
+      </div>
+
       <div className="box danger-zone">
         <h2>Account verwijderen</h2>
-        <p className="note">Hiermee worden je account, bedrijven, cv en Gmail-koppeling definitief verwijderd. Een lopend abonnement wordt beëindigd. Typ VERWIJDER ter bevestiging.</p>
+        <p className="note">Hiermee worden je account, bedrijven, cv en Gmail-koppeling direct verwijderd. Een lopend abonnement wordt eerst gestopt. Uit onze back-ups verdwijnen je gegevens binnen 14 dagen. Typ VERWIJDER ter bevestiging.</p>
         <div className="actions">
           <input value={verwijderTekst} onChange={(e) => setVerwijderTekst(e.target.value)} placeholder="VERWIJDER" aria-label="Typ VERWIJDER" style={{ maxWidth: 200 }} />
           <button className="btn danger small" type="button" disabled={verwijderTekst !== "VERWIJDER" || !!bezig} onClick={verwijderAccount}>{bezig === "verwijderen" ? "Bezig…" : "Account verwijderen"}</button>

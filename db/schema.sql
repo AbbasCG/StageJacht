@@ -63,6 +63,13 @@ create table if not exists profiles (
 );
 -- Beheerders: alle functies zonder limieten. Wordt bij elke login door de server gezet op basis van ADMIN_EMAILS.
 alter table profiles add column if not exists is_admin boolean not null default false;
+-- Vastgelegde toestemming (AVG: aantoonbaarheid). Alleen te zetten via /api/account/toestemming, niet via /api/db.
+alter table profiles add column if not exists akkoord_op timestamptz;              -- akkoord met voorwaarden en privacyverklaring
+alter table profiles add column if not exists akkoord_versie text;                 -- welke versie (zie lib/juridisch.js)
+alter table profiles add column if not exists leeftijd_verklaring text
+  check (leeftijd_verklaring in ('16plus', 'onder16_ouder'));
+alter table profiles add column if not exists ouder_naam text;                     -- alleen bij jonger dan 16
+alter table profiles add column if not exists ouder_email text;
 
 -- Profiel automatisch aanmaken bij een nieuwe gebruiker
 create or replace function handle_new_user()

@@ -47,16 +47,16 @@ const VOORDELEN = [
 
 const ZEKERHEID = [
   { t: "Jij houdt de regie", d: "Er wordt nooit automatisch een mail verstuurd. Elke mail wordt eerst door jou gelezen en bevestigd." },
-  { t: "Zorgvuldig met je gegevens", d: "Alleen jij ziet je gegevens. De Gmail-koppeling wordt versleuteld opgeslagen en kun je op elk moment verbreken." },
+  { t: "Zorgvuldig met je gegevens", d: "Andere gebruikers zien jouw gegevens nooit. De Gmail-koppeling wordt versleuteld opgeslagen en kun je op elk moment verbreken." },
   { t: "Beveiligd ontwikkeld", d: "Beveiligde sessies, controle van elk verzoek op herkomst, en beperkingen op het aantal verzonden mails." },
-  { t: "Volledig verwijderbaar", d: "Je kunt je account en alle bijbehorende gegevens zelf verwijderen. Dat gebeurt direct en definitief." },
+  { t: "Volledig verwijderbaar", d: "Je kunt je account en alle bijbehorende gegevens zelf verwijderen en vooraf downloaden. Verwijderen gebeurt direct; uit onze back-ups verdwijnen ze binnen 14 dagen." },
 ];
 
 const VRAGEN = [
   { v: "Wat kost Stagejacht?", a: "Je begint gratis met maximaal 3 bedrijven en 2 AI-acties per maand. Pro en Premium bieden onbeperkt bedrijven, meer AI-acties, controle van je mail en automatisch zoeken naar vacatures. Je kunt maandelijks opzeggen." },
   { v: "Is koppeling met Gmail verplicht?", a: "Nee. Zonder Gmail houd je alleen je overzicht bij. Met Gmail kan Stagejacht mails namens jou versturen en reacties herkennen." },
   { v: "Verstuurt de AI zelfstandig mails?", a: "Nooit. Elke mail wordt eerst aan jou voorgelegd. Pas nadat je hem hebt gelezen, bevestigd en zelf op Versturen hebt gedrukt, wordt hij verzonden." },
-  { v: "Wie heeft toegang tot mijn gegevens?", a: "Uitsluitend jij. Bedrijven, cv en mails zijn persoonlijk. Zie ook de privacyverklaring voor de verwerkers die we inschakelen." },
+  { v: "Wie heeft toegang tot mijn gegevens?", a: "In de app alleen jij; andere gebruikers zien je bedrijven, cv en mails nooit. Voor AI, inloggen en betalen schakelen we enkele verwerkers in, zoals Anthropic, Google en Mollie. Welke en waarvoor staat in de privacyverklaring." },
   { v: "Is Stagejacht geschikt voor elke opleiding?", a: "Ja. Je geeft je opleiding, niveau en leerweg op; vacatures en mails sluiten daarop aan." },
 ];
 
@@ -104,7 +104,7 @@ export default function Home() {
           <ul className="trust-in">
             <li><b>Speciaal voor het mbo</b><span>Afgestemd op opleiding, niveau en leerweg</span></li>
             <li><b>Werkt met Gmail</b><span>Mails vanaf je eigen adres</span></li>
-            <li><b>Versleutelde opslag</b><span>Je gegevens blijven van jou</span></li>
+            <li><b>Geen tracking</b><span>Geen advertenties of analysecookies</span></li>
             <li><b>Gratis te proberen</b><span>Geen creditcard nodig</span></li>
           </ul>
         </section>

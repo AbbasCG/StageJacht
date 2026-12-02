@@ -63,7 +63,10 @@ rm -f "$BUILD/.env.local"
 TS="$(date +%Y%m%d-%H%M%S)"
 docker exec "$DB_CONTAINER" pg_dump -U stagejacht stagejacht | gzip > "$BACKUPS/pre-deploy-$TS-${SHA:0:8}.sql.gz"
 chmod 600 "$BACKUPS/pre-deploy-$TS-${SHA:0:8}.sql.gz"
-ls -1t "$BACKUPS"/pre-deploy-*.sql.gz 2>/dev/null | tail -n +11 | xargs -r rm -f   # laatste 10 bewaren
+ls -1t "$BACKUPS"/pre-deploy-*.sql.gz 2>/dev/null | tail -n +11 | xargs -r rm -f   # hoogstens 10 bewaren
+# Nooit langer dan 14 dagen (zo staat het in de privacyverklaring, zie BACKUP_DAGEN in lib/juridisch.js).
+# Op de server ruimt daarnaast een dagelijkse cron-regel op, ook als er een tijd niet wordt uitgerold.
+find "$BACKUPS" -maxdepth 1 -name 'pre-deploy-*.sql.gz' -mtime +13 -delete
 OLD_SHA="$(git -C "$LIVE" rev-parse HEAD)"
 rm -rf "$PREV"; mkdir -p "$PREV"
 rsync -a "${KEEP[@]}" "$LIVE/" "$PREV/"
